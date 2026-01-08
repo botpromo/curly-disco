@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>PAISA WIN – Demo</title>
+<style>
+:root{
+  --bg:#0c0f14; --card:#151a22; --soft:#1d2430;
+  --accent:#f0a23b; --green:#1fbf75; --red:#e55353; --violet:#8b5cf6;
+  --text:#e6e9ef; --muted:#9aa3b2;
+}
+*{box-sizing:border-box;font-family:system-ui,-apple-system,Segoe UI,Roboto}
+body{margin:0;background:var(--bg);color:var(--text)}
+.hidden{display:none}
+.center{display:flex;align-items:center;justify-content:center;min-height:100vh}
+.card{background:var(--card);border-radius:14px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+input,button{border:none;border-radius:10px;padding:12px}
+input{width:100%;background:var(--soft);color:var(--text)}
+button{background:var(--accent);color:#111;font-weight:700}
+.top{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:#0a0d12;position:sticky;top:0;z-index:5}
+.badge{padding:6px 10px;border-radius:999px;background:var(--soft);color:var(--muted);font-size:12px}
+.balance{font-weight:700}
+.wrap{padding:12px}
+.panel{background:var(--card);border-radius:14px;padding:12px;margin-bottom:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.btn{flex:1;padding:12px;border-radius:12px;background:var(--soft);color:var(--text)}
+.btn.green{background:linear-gradient(180deg,#1fbf75,#149a5b)}
+.btn.red{background:linear-gradient(180deg,#e55353,#b43a3a)}
+.btn.violet{background:linear-gradient(180deg,#8b5cf6,#6d3ef0)}
+.balls{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.ball{height:52px;border-radius:999px;display:flex;align-items:center;justify-content:center;
+font-weight:900;font-size:18px;background:radial-gradient(circle at 30% 30%,#fff3,transparent 40%),var(--soft)}
+.ball.g{background:radial-gradient(circle at 30% 30%,#fff5,transparent 40%),var(--green)}
+.ball.r{background:radial-gradient(circle at 30% 30%,#fff5,transparent 40%),var(--red)}
+.ball.v{background:radial-gradient(circle at 30% 30%,#fff5,transparent 40%),var(--violet)}
+.select{outline:3px solid #fff3}
+.multipliers .btn{flex:0 0 auto;min-width:64px}
+.bigsmall{display:flex}
+.bigsmall .btn{border-radius:0}
+.bigsmall .btn:first-child{border-radius:12px 0 0 12px}
+.bigsmall .btn:last-child{border-radius:0 12px 12px 0}
+.history{font-size:12px;color:var(--muted)}
+.lastballs{display:flex;gap:6px}
+.lastballs .ball{height:36px}
+.bottomsheet{position:fixed;left:0;right:0;bottom:-100%;background:#111827;border-radius:16px 16px 0 0;
+padding:12px;transition:.25s}
+.bottomsheet.show{bottom:0}
+.sheet-title{text-align:center;font-weight:800}
+.sheet-actions{display:flex;gap:8px}
+.footerbar{display:flex;gap:8px}
+.footerbar .btn{flex:1}
+.small{color:var(--muted);font-size:12px}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login" class="center">
+  <div class="card" style="width:320px">
+    <h2>PAISA WIN</h2>
+    <input id="luser" placeholder="Username"/>
+    <br/><br/>
+    <input id="lpass" type="password" placeholder="Password"/>
+    <br/><br/>
+    <button onclick="login()">Login</button>
+    <p class="small">No account? <a href="#" onclick="show('register')" style="color:var(--accent)">Register</a></p>
+  </div>
+</div>
+
+<!-- REGISTER -->
+<div id="register" class="center hidden">
+  <div class="card" style="width:320px">
+    <h2>Create Account</h2>
+    <input id="ruser" placeholder="Username"/>
+    <br/><br/>
+    <input id="rpass" type="password" placeholder="Password"/>
+    <br/><br/>
+    <button onclick="register()">Register</button>
+    <p class="small"><a href="#" onclick="show('login')" style="color:var(--accent)">Back to login</a></p>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" class="hidden">
+  <div class="top">
+    <div class="badge">WinGo 1 Min</div>
+    <div class="balance">₹ <span id="bal">1000</span></div>
+  </div>
+
+  <div class="wrap">
+    <!-- LAST RESULTS -->
+    <div class="panel">
+      <div class="row" style="align-items:center;justify-content:space-between">
+        <b>Last Result</b>
+        <div class="lastballs" id="lastballs"></div>
+      </div>
+    </div>
+
+    <!-- COLOR -->
+    <div class="panel">
+      <div class="row">
+        <button class="btn green" onclick="pick('color','green')">Green</button>
+        <button class="btn violet" onclick="pick('color','violet')">Violet</button>
+        <button class="btn red" onclick="pick('color','red')">Red</button>
+      </div>
+    </div>
+
+    <!-- NUMBERS -->
+    <div class="panel balls" id="balls"></div>
+
+    <!-- MULTIPLIERS -->
+    <div class="panel multipliers row">
+      <button class="btn" onclick="setMul(1)">X1</button>
+      <button class="btn" onclick="setMul(5)">X5</button>
+      <button class="btn" onclick="setMul(10)">X10</button>
+      <button class="btn" onclick="setMul(20)">X20</button>
+      <button class="btn" onclick="setMul(50)">X50</button>
+      <button class="btn" onclick="setMul(100)">X100</button>
+    </div>
+
+    <!-- BIG SMALL -->
+    <div class="panel bigsmall">
+      <button class="btn" onclick="pick('size','big')">Big (2x)</button>
+      <button class="btn" onclick="pick('size','small')">Small (2x)</button>
+    </div>
+
+    <!-- BET BAR -->
+    <div class="panel footerbar">
+      <button class="btn" onclick="openSheet()">Place Bet</button>
+    </div>
+
+    <!-- HISTORY -->
+    <div class="panel history" id="history"></div>
+  </div>
+</div>
+
+<!-- BOTTOM SHEET -->
+<div id="sheet" class="bottomsheet">
+  <div class="sheet-title">WinGo 1 Min</div>
+  <p class="small" id="sheetPick">Select</p>
+  <div class="row">
+    <button class="btn" onclick="amt=1">1</button>
+    <button class="btn" onclick="amt=10">10</button>
+    <button class="btn" onclick="amt=100">100</button>
+    <button class="btn" onclick="amt=1000">1000</button>
+  </div>
+  <br/>
+  <div class="sheet-actions">
+    <button class="btn" onclick="closeSheet()">Cancel</button>
+    <button class="btn" onclick="confirmBet()">Confirm</button>
+  </div>
+</div>
+
+<script>
+/* --------- AUTH --------- */
+function show(id){['login','register','app'].forEach(x=>document.getElementById(x).classList.add('hidden'));document.getElementById(id).classList.remove('hidden')}
+function register(){localStorage.setItem('u',ruser.value);localStorage.setItem('p',rpass.value);alert('Registered');show('login')}
+function login(){if(luser.value===localStorage.getItem('u')&&lpass.value===localStorage.getItem('p')){show('app')}else alert('Invalid')}
+
+/* --------- STATE --------- */
+let bal=+localStorage.getItem('bal')||1000;
+let pickType=null,pickVal=null,amt=1,mul=1;
+let last=[]; // store numbers
+const balEl=document.getElementById('bal');
+balEl.textContent=bal;
+
+/* --------- UI BUILD --------- */
+const balls=document.getElementById('balls');
+for(let i=0;i<10;i++){
+  const d=document.createElement('div');
+  d.className='ball '+(i===0||i===5?'v':(i%2?'g':'r'));
+  d.textContent=i;
+  d.onclick=()=>pick('number',i);
+  balls.appendChild(d);
+}
+renderLast();
+
+/* --------- PICK --------- */
+function pick(t,v){
+  pickType=t;pickVal=v;
+  document.getElementById('sheetPick').textContent=`Selected: ${t} ${v}`;
+}
+function setMul(m){mul=m}
+
+/* --------- BET FLOW --------- */
+function openSheet(){document.getElementById('sheet').classList.add('show')}
+function closeSheet(){document.getElementById('sheet').classList.remove('show')}
+
+function confirmBet(){
+  if(!pickType){alert('Select first');return}
+  closeSheet();
+  // CONTROLLED RESULT
+  const result = controlledResult();
+  applyResult(result);
+}
+
+function controlledResult(){
+  // generate number 0-9
+  const num=Math.floor(Math.random()*10);
+  const color = (num===0||num===5)?'violet':(num%2?'green':'red');
+  const size = num>=5?'big':'small';
+  return {num,color,size};
+}
+
+function applyResult(r){
+  // update last balls
+  last.unshift(r.num); if(last.length>5) last.pop();
+  renderLast();
+
+  // win check
+  let win=false, payout=0;
+  if(pickType==='number' && pickVal===r.num){win=true;payout=amt*9}
+  if(pickType==='color' && pickVal===r.color){win=true;payout=amt*2}
+  if(pickType==='size' && pickVal===r.size){win=true;payout=amt*2}
+
+  bal += win ? payout : -amt;
+  localStorage.setItem('bal',bal);
+  balEl.textContent=bal;
+
+  // history
+  const h=document.getElementById('history');
+  const line=`Result ${r.num} (${r.color}/${r.size}) → ${win?'WIN +₹'+payout:'LOSE -₹'+amt}`;
+  h.innerHTML = line+'<br/>'+h.innerHTML;
+
+  alert(win?'Bet Success':'Bet Failed');
+}
+
+/* --------- LAST RENDER --------- */
+function renderLast(){
+  const lb=document.getElementById('lastballs');
+  lb.innerHTML='';
+  last.forEach(n=>{
+    const c=(n===0||n===5)?'v':(n%2?'g':'r');
+    const d=document.createElement('div');
+    d.className='ball '+c; d.textContent=n;
+    lb.appendChild(d);
+  })
+}
+</script>
+</body>
+</html>
